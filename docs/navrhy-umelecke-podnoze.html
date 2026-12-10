@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Návrhy uměleckých podnoží</title>
+<meta name="claude:search" content="Katalog dvaceti návrhů uměleckých ocelových podnoží stolů na zakázku, každý nakreslený zepředu a zboku nebo shora. Návrhy jdou filtrovat podle materiálu a tvaru stolu a vybrat zaškrtnutím; výběr se zkopíruje jako seznam. Vypadá jako dílenský vzorník s technickými náčrty.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+/* VOICE everyday: dílenský vzorník pro výběr, věcný a přesný
+   IDEA tištěný vzorník zámečnické dílny – listy s náčrty výrobků a štítkem materiálu
+   PICTURE každý návrh nakreslený v pohledech zepředu a zboku (u kulatých shora) na stole 1800 × 900 × 750
+   COLOUR ocelově šedý podklad, bílé listy, ocel černě, deska dub, akcent základová barva suřík
+   TYPE Archivo 800 nadpisy + Archivo text
+   LAYOUT nahoře název, filtr a výběr; pod tím mřížka listů 2 sloupce, na telefonu 1 */
+:root{color-scheme:light dark;--bg:light-dark(#dfe2e3,#141719);--card:light-dark(#ffffff,#1d2124);--ink:light-dark(#121416,#eceff0);--mut:light-dark(#555c61,#a3abb0);--line:light-dark(#c9cdd0,#30363a);--steel:light-dark(#2f3539,#b9c1c6);--plate:light-dark(#6b757c,#7d8890);--wood:light-dark(#d2ac80,#8d6b48);--woodl:light-dark(#b88d5e,#6e5236);--acc:light-dark(#b8322a,#e0584c);--blue:light-dark(#2d5d8a,#5b8fc0);--yel:light-dark(#e2b52a,#c99f22);--gl:light-dark(rgba(47,53,57,.12),rgba(185,193,198,.14))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.chip{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip:focus-visible,.pick input:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sel{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cnt{font-weight:600;white-space:nowrap}
+.btn{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:10px}
+.card.on{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h2{font-weight:800;font-size:26px;line-height:1.05;letter-spacing:-.01em;margin:0}
+.nar{display:flex;gap:3px;align-items:center;font-size:13px;color:var(--mut);white-space:nowrap}
+.nar i{width:10px;height:10px;border-radius:2px;background:var(--line);display:inline-block}
+.nar i.f{background:var(--ink)}
+.vw{display:flex;gap:14px;align-items:flex-end;padding:6px 0 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.vw figure{margin:0;display:flex;flex-direction:column;gap:2px}
+.vw svg{width:100%;height:auto;display:block}
+.vw figcaption{font-size:13px;color:var(--mut)}
+.st{fill:var(--steel);stroke:var(--ink);stroke-width:.8;vector-effect:non-scaling-stroke}
+.pl{fill:var(--plate);stroke:var(--ink);stroke-width:.8;vector-effect:non-scaling-stroke}
+.ac{fill:var(--acc);stroke:var(--ink);stroke-width:.8;vector-effect:non-scaling-stroke}
+.bl{fill:var(--blue);stroke:var(--ink);stroke-width:.8;vector-effect:non-scaling-stroke}
+.ye{fill:var(--yel);stroke:var(--ink);stroke-width:.8;vector-effect:non-scaling-stroke}
+.wd{fill:var(--wood);stroke:var(--woodl);stroke-width:1;vector-effect:non-scaling-stroke}
+.wdo{fill:none;stroke:var(--woodl);stroke-width:1.2;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.hole{fill:var(--card);stroke:var(--ink);stroke-width:.6;vector-effect:non-scaling-stroke}
+.gl{fill:var(--gl);stroke:none}
+.cab{stroke:var(--acc);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.thin{fill:none;stroke:var(--steel);stroke-width:2;vector-effect:non-scaling-stroke}
+.fl{stroke:var(--mut);stroke-width:1;vector-effect:non-scaling-stroke}
+.d{margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:13px;padding:3px 9px;border-radius:4px;background:var(--bg);white-space:nowrap}
+.why{margin:0;font-size:15px;color:var(--mut)}
+.why b{color:var(--ink);font-weight:600}
+.pick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer;margin-top:auto}
+.pick input{width:22px;height:22px;accent-color:var(--acc);margin:0}
+.out{margin-top:22px;display:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.out.show{display:block}
+.out textarea{width:100%;font:15px/1.5 Archivo,sans-serif;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}
+.foot{color:var(--mut);font-size:14px;padding-top:0}
+.empty{grid-column:1/-1;color:var(--mut);padding:30px 0}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sel{margin-left:0;width:100%}.card{padding:14px}h2{font-size:23px}.vw{gap:8px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>20 uměleckých podnoží k výběru</h1>
+  <p class="lead">Nové návrhy pro záložku Umělecké. Každá podnož se dělá na míru z jeklů na K2 nebo z plechu na C2. Náčrty jsou na stole 1800 × 900 × 750 mm, kulaté na desce Ø 1100 mm. Zaškrtni ty, které mám rozpracovat jako parametrické modely (3D, DXF, cena).</p>
+  <div class="bar" role="group" aria-label="Filtr">
+   <button class="chip" data-f="vse" aria-pressed="true">Všechny</button>
+   <button class="chip" data-f="K2" aria-pressed="false">Jekly K2</button>
+   <button class="chip" data-f="C2" aria-pressed="false">Plech C2</button>
+   <button class="chip" data-f="kulatý" aria-pressed="false">Kulatý stůl</button>
+   <button class="chip" data-f="vybrane" aria-pressed="false">Vybrané</button>
+   <div class="sel"><span class="cnt" id="cnt">Vybráno 0</span><button class="btn ghost" id="clr" type="button">Zrušit výběr</button><button class="btn" id="cpy" type="button">Kopírovat výběr</button></div>
+  </div>
+  <div class="out" id="out"><textarea id="txt" rows="2" readonly aria-label="Výběr jako text"></textarea></div>
+ </div>
+</header>
+<main class="band" style="padding-top:0">
+ <div class="wrap grid" id="grid"></div>
+</main>
+<footer class="band foot"><div class="wrap">Náčrty ukazují myšlenku a poměry, ne výrobní rozměry. Nosnost a statiku každého vybraného návrhu ověří model v konfigurátoru a dílna.</div></footer>
+<script>
+{
+const Y = (z) => 760 - z, f = (n) => Math.round(n * 10) / 10;
+const pts = (a) => a.map((p) => f(p[0]) + ',' + f(Y(p[1]))).join(' ');
+const P = (a, c = 'st') => '<polygon class="' + c + '" points="' + pts(a) + '"/>';
+const B = (x1, z1, x2, z2, w, c = 'st') => { const dx = x2 - x1, dz = z2 - z1, L = Math.hypot(dx, dz) || 1, nx = -dz / L * w / 2, nz = dx / L * w / 2; return P([[x1 + nx, z1 + nz], [x2 + nx, z2 + nz], [x2 - nx, z2 - nz], [x1 - nx, z1 - nz]], c); };
+const R = (x0, z0, x1, z1, c = 'st') => '<rect class="' + c + '" x="' + f(Math.min(x0, x1)) + '" y="' + f(Y(Math.max(z0, z1))) + '" width="' + f(Math.abs(x1 - x0)) + '" height="' + f(Math.abs(z1 - z0)) + '"/>';
+const Ci = (x, z, r, c = 'st') => '<circle class="' + c + '" cx="' + f(x) + '" cy="' + f(Y(z)) + '" r="' + f(r) + '"/>';
+const circ = (x, y, r) => 'M' + f(x - r) + ',' + f(y) + 'a' + f(r) + ',' + f(r) + ' 0 1,0 ' + f(2 * r) + ',0a' + f(r) + ',' + f(r) + ' 0 1,0 ' + f(-2 * r) + ',0Z';
+const Ring = (x, z, r, w, c = 'st') => '<path class="' + c + '" fill-rule="evenodd" d="' + circ(x, Y(z), r) + circ(x, Y(z), r - w) + '"/>';
+const Ln = (x1, z1, x2, z2, c = 'cab') => '<line class="' + c + '" x1="' + f(x1) + '" y1="' + f(Y(z1)) + '" x2="' + f(x2) + '" y2="' + f(Y(z2)) + '"/>';
+const deskF = R(-900, 710, 900, 750, 'wd'), deskS = R(-450, 710, 450, 750, 'wd'), deskO = R(-550, 710, 550, 750, 'wd');
+const top = (x0, x1, w = 40) => B(x0, 710 - w / 2, x1, 710 - w / 2, w);
+const posts = (x, w = 40, c = 'st') => B(-x, 0, -x, 710, w, c) + B(x, 0, x, 710, w, c);
+const VB = { F: '-960 -10 1920 790', S: '-520 -10 1040 790', T: '-580 -580 1160 1160' };
+const range = (a, b, s) => { const o = []; for (let v = a; v <= b + 1e-9; v += s) o.push(v); return o; };
+
+/* tvary, které se opakují v několika pohledech */
+function harp(xc, k) {
+  let s = B(xc - 380 * k, 0, xc - 300 * k, 710, 40) + B(xc + 380 * k, 0, xc + 300 * k, 710, 40) + B(xc - 370 * k, 20, xc + 370 * k, 20, 40) + top(xc - 310 * k, xc + 310 * k);
+  range(-280, 280, 35).forEach((y) => { const zt = 240 + (y + 320) / 620 * 440; s += B(xc + y * k, 40, xc + y * k, zt, 12); });
+  return s + B(xc - 320 * k, 240, xc + 300 * k, 680, 30);
+}
+function slices(xc, w0, w1) {
+  let s = B(xc, 0, xc, 710, 18, 'pl');
+  for (let i = 0; i < 18; i++) { const z = i * 39.2, t = 2 * (z + 6) / 710 - 1, w = w0 + w1 * t * t; s += R(xc - w / 2, z, xc + w / 2, z + 12); }
+  return s;
+}
+function crystal(xc, k) {
+  const p = { a: [-110, 0], b: [110, 0], m1: [-235, 320], m2: [205, 390], m3: [-15, 450], t1: [-215, 710], t2: [25, 710], t3: [225, 710] };
+  const q = (n) => [xc + p[n][0] * k, p[n][1]];
+  let s = [['a', 'b', 'm3'], ['a', 'm3', 'm1'], ['m1', 'm3', 't1'], ['m3', 'm2', 't3']].map((t) => P(t.map(q), 'gl')).join('');
+  [['a', 'b'], ['a', 'm1'], ['b', 'm2'], ['a', 'm3'], ['b', 'm3'], ['m1', 'm3'], ['m2', 'm3'], ['m1', 't1'], ['m3', 't1'], ['m3', 't2'], ['m3', 't3'], ['m2', 't3'], ['t1', 't3']].forEach(([u, v]) => { const A = q(u), C = q(v); s += B(A[0], A[1], C[0], C[1], 22); });
+  return s;
+}
+function origami(xc, k) {
+  const v = { b1: [-90, 0], b2: [90, 0], w1: [-70, 330], w2: [110, 380], t1: [-220, 710], t2: [0, 710], t3: [230, 710] };
+  const q = (n) => [xc + v[n][0] * k, v[n][1]];
+  return [['b1', 'b2', 'w1', 'st'], ['b2', 'w2', 'w1', 'pl'], ['w1', 'w2', 't2', 'st'], ['w1', 't2', 't1', 'pl'], ['w2', 't3', 't2', 'pl']].map((t) => P(t.slice(0, 3).map(q), t[3])).join('');
+}
+function twist(view) {
+  let s = '';
+  if (view === 'T') {
+    s += Ci(0, 760, 550, 'wdo') + Ci(0, 760, 300, 'wdo');
+    for (let i = 0; i < 34; i += 3) { const a = i * 3 * Math.PI / 180, h = 80; const c = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), 760 - (x * Math.sin(a) + y * Math.cos(a))]); s += P(c, i === 33 ? 'ac' : 'gl') + '<polygon class="thin" points="' + c.map((p) => f(p[0]) + ',' + f(Y(p[1]))).join(' ') + '"/>'; }
+    return s;
+  }
+  s += R(-300, 0, 300, 20, 'pl');
+  for (let i = 0; i < 34; i++) { const a = i * 3 * Math.PI / 180, w = 160 * (Math.abs(Math.cos(a)) + Math.abs(Math.sin(a))), z = 20 + i * 20; s += R(-w / 2, z, w / 2, z + 10, i % 2 ? 'st' : 'pl'); }
+  return s + R(-260, 690, 260, 710, 'pl');
+}
+function rays(view) {
+  if (view === 'T') {
+    let s = Ci(0, 760, 550, 'wdo') + Ring(0, 760, 490, 16) + Ring(0, 760, 70, 30);
+    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; s += B(Math.cos(a) * 70, 760 + Math.sin(a) * 70, Math.cos(a) * 480, 760 + Math.sin(a) * 480, 14, i % 2 ? 'st' : 'pl'); }
+    return s;
+  }
+  let s = R(-450, 0, 450, 18) + R(-70, 260, 70, 340, 'pl');
+  [-480, -320, -160, 0, 160, 320, 480].forEach((x) => { s += B(x * 0.12, 330, x, 700, 14); });
+  [-430, -210, 0, 210, 430].forEach((x) => { s += B(x * 0.12, 270, x, 18, 16, 'pl'); });
+  return s + R(-490, 698, 490, 710);
+}
+
+const D = [
+  { n: 'Harfa', d: 'Boky jsou šikmé rámy z jeklu a uvnitř stojí řada kulatin jako struny harfy. Konce strun sleduje šikmá tyč, takže je každá jinak dlouhá.', mat: 'jekl 40×40, kulatina Ø 12', m: ['K2'], st: 'obdélník', nar: 3, why: 'Počet a rozteč strun se ladí podle délky stolu, struny jdou natřít jinou barvou.',
+    F: () => posts(760) + top(-760, 760) + B(-760, 20, 760, 20, 30), S: () => harp(0, 1) },
+  { n: 'Průnik', d: 'Nohy do X, kde tenčí jekl prochází oknem vyřezaným v silnějším. Podélná spojka je prostrčená oběma kříži a na koncích vyčnívá.', mat: 'jekl 80×40 a 40×40, spojka 60×40', m: ['K2'], st: 'obdélník', nar: 3, why: 'Prostrčené jekly bez viditelného svaru umí jen přesný trubkový laser.',
+    F: () => posts(760, 80) + B(-890, 355, 890, 355, 40, 'ac') + top(-760, 760), S: () => B(380, 0, -330, 710, 40) + B(-380, 0, 330, 710, 76) + R(-34, 320, 34, 390, 'hole') + R(-22, 333, 22, 377, 'ac') + R(-400, 690, 400, 710) },
+  { n: 'Mikado', d: 'Nohy jako rozházené tyčky mikáda: jekly v různých úhlech svařené v místech, kde se kříží. Jedna dlouhá tyč běží šikmo celou délkou stolu.', mat: 'jekl 30×30 a 40×40', m: ['K2'], st: 'obdélník, konferenční', nar: 4, why: 'Každý kus má jiné úhly; rozložení tyček se dá vygenerovat pro každého zákazníka znovu.',
+    F: () => [[-850, 0, -450, 710], [-500, 0, -860, 710], [-760, 0, -560, 710], [-640, 0, -230, 710], [850, 0, 470, 710], [540, 0, 860, 710], [700, 0, 300, 710], [-880, 360, 880, 470]].map((b, i) => B(...b, i % 2 ? 30 : 40)).join('') + R(-880, 690, 880, 710),
+    S: () => [[-420, 0, 380, 710], [400, 0, -300, 710], [-150, 0, -430, 710], [260, 0, 420, 710]].map((b, i) => B(...b, i % 2 ? 30 : 40)).join('') },
+  { n: 'Vrstevnice', d: 'Boky jsou z 18 vodorovných plátů plechu na distanční trubce, každý jinak široký. Z dálky tvoří tvar přesýpacích hodin.', mat: 'plech 12 mm, trubka Ø 18', m: ['C2', 'K2'], st: 'obdélník, kulatý', nar: 4, why: 'Obrys vrstev může být libovolná křivka: vlna, profil hory nebo iniciála.',
+    F: () => slices(-650, 150, 230) + slices(650, 150, 230) + top(-650, 650, 30), S: () => slices(0, 260, 420) },
+  { n: 'Tensegrita', d: 'Horní a spodní rám se nedotýkají. Deska drží na ocelovém lanku mezi dvěma háky a krajní lanka ji jistí proti převrácení.', mat: 'jekl 50×50, nerezové lanko Ø 4 s napínáky', m: ['K2'], st: 'konferenční, odkládací', nar: 5, why: 'Deska jakoby visí ve vzduchu. Lanka a předpětí se počítají pro každou desku zvlášť.',
+    F: () => R(-760, 0, 760, 40) + B(-700, 0, -700, 500, 50) + B(-725, 480, 60, 480, 40) + R(-760, 670, 760, 710) + B(700, 710, 700, 220, 50) + B(725, 240, -60, 240, 40) + Ln(0, 460, 0, 260) + Ln(-750, 40, -750, 670) + Ln(750, 40, 750, 670),
+    S: () => R(-400, 0, 400, 40) + R(-400, 670, 400, 710) + B(0, 0, 0, 500, 50) + B(0, 710, 0, 220, 50, 'pl') + Ln(-380, 40, -380, 670) + Ln(380, 40, 380, 670) },
+  { n: 'Strom', d: 'Kmen z jeklu 80×80 se ve dvou patrech větví na dvě a na čtyři ramena. Konce větví nesou malé plotny pod deskou.', mat: 'jekl 80×80, 50×50, 40×40', m: ['K2'], st: 'obdélník, kulatý', nar: 4, why: 'Úhly větví i počet pater se volí podle desky, pro kulatý stůl je strom souměrný.',
+    F: () => B(-420, 20, 420, 20, 40) + B(0, 40, 0, 300, 80) + B(0, 300, -330, 520, 50) + B(0, 300, 330, 520, 50) + [[-330, -560], [-330, -130], [330, 130], [330, 560]].map(([a, b]) => B(a, 520, b, 690, 40) + R(b - 60, 690, b + 60, 710, 'pl')).join(''),
+    S: () => B(-320, 20, 320, 20, 40) + B(0, 40, 0, 300, 80) + B(0, 300, -200, 520, 50) + B(0, 300, 200, 520, 50) + [[-200, -330], [-200, -80], [200, 80], [200, 330]].map(([a, b]) => B(a, 520, b, 690, 40) + R(b - 50, 690, b + 50, 710, 'pl')).join('') },
+  { n: 'Kaskáda', d: 'Noha je jekl lomený do pravých úhlů jako schodiště, které stoupá od kraje stolu ke středu. Zboku vypadá jako žebřík.', mat: 'jekl 40×40', m: ['K2'], st: 'obdélník, lavice', nar: 2, why: 'Počet a výška stupňů se mění podle výšky stolu; stupně mohou nést i polici.',
+    F: () => [1, -1].map((s) => { const p = [[-860, 0], [-860, 180], [-760, 180], [-760, 360], [-660, 360], [-660, 540], [-560, 540], [-560, 710]]; let o = ''; for (let i = 0; i < p.length - 1; i++) o += B(p[i][0] * s, p[i][1], p[i + 1][0] * s, p[i + 1][1], 40); return o; }).join('') + top(-560, 560),
+    S: () => posts(380) + [180, 360, 540].map((z) => B(-380, z, 380, z, 40)).join('') + top(-400, 400) },
+  { n: 'Blesk', d: 'Bok je jedna lomená čára z jeklu: třikrát se láme jako blesk. Pokosy se řežou na trubkovém laseru, svary jsou jen v lomech.', mat: 'jekl 60×40', m: ['K2'], st: 'obdélník', nar: 2, why: 'Úhly lomů jsou na přání; levý a pravý bok mohou být zrcadlové nebo stejné.',
+    F: () => posts(760, 60) + top(-760, 760), S: () => B(-360, 0, 300, 250, 50) + B(300, 250, -300, 470, 50) + B(-300, 470, 360, 710, 50) + B(-420, 20, 420, 20, 40) + B(-420, 690, 420, 690, 40) },
+  { n: 'Halftón', d: 'Boky z plechu 12 mm děrované rastrem, díry se zvětšují směrem k zemi. Místo rastru jde vyřezat monogram nebo erb.', mat: 'plech 12 mm', m: ['C2'], st: 'obdélník, konferenční', nar: 2, why: 'Vzor je pro každého zákazníka jiný: rastr z fotky, jméno, logo firmy.',
+    F: () => posts(760, 14, 'pl') + R(-760, 600, 760, 620, 'pl') + top(-760, 760, 20),
+    S: () => { let s = P([[-400, 0], [400, 0], [340, 710], [-340, 710]], 'pl'); for (let z = 70; z <= 650; z += 58) { const r = 6 + (650 - z) / 580 * 18, wz = 400 - z / 710 * 60 - 50; for (let y = -wz + ((z / 58) % 2 ? 29 : 0); y <= wz; y += 58) s += Ci(y, z, r, 'hole'); } return s; } },
+  { n: 'Gotika', d: 'Plechové boky s vyřezaným lomeným obloukem jako okno katedrály. Oblouk je spočítaný ze dvou kružnic, hrany jsou ostré z laseru.', mat: 'plech 15 mm', m: ['C2'], st: 'obdélník, konferenční', nar: 2, why: 'Tvar oblouku a kružby se kreslí na míru, jde přidat rozetu nebo iniciály.',
+    F: () => posts(760, 16, 'pl') + B(-760, 560, 760, 560, 30) + top(-760, 760, 20),
+    S: () => '<path class="pl" fill-rule="evenodd" d="M-380,' + Y(0) + 'H380V' + Y(710) + 'H-380Z M-250,' + Y(0) + 'V' + Y(250) + 'A390,390 0 0,1 0,' + f(Y(250 + Math.sqrt(390 * 390 - 140 * 140))) + 'A390,390 0 0,1 250,' + Y(250) + 'V' + Y(0) + 'Z"/>' },
+  { n: 'Zatmění', d: 'Každý bok tvoří dva prstence vyřezané z plechu 20 mm, velký a menší posunutý, které se protínají jako při zatmění. Deska leží na plotně na horním prstenci.', mat: 'plech 20 mm', m: ['C2'], st: 'obdélník, konferenční', nar: 3, why: 'Velikost a posun prstenců se ladí podle desky, prstence mohou mít různé barvy.',
+    F: () => B(-760, 0, -760, 710, 20) + B(-720, 0, -720, 710, 20) + B(720, 0, 720, 710, 20) + B(760, 0, 760, 710, 20) + top(-760, 760, 20),
+    S: () => R(-130, 0, 130, 12) + Ring(0, 342, 330, 34) + Ring(110, 425, 285, 34, 'ac') + R(30, 690, 200, 710) },
+  { n: 'Páteř', d: 'Pod deskou vede podélná páteř z jeklu 100×50 a z ní vybíhají šikmá žebra k zemi i k desce, jako rybí kost.', mat: 'jekl 100×50, 30×30', m: ['K2'], st: 'obdélník, dlouhé stoly', nar: 3, why: 'Počet žeber roste s délkou stolu, hodí se i na 3metrové jídelní stoly.',
+    F: () => [-700, -350, 0, 350, 700].map((x) => B(x, 355, x - 150, 0, 30) + B(x, 355, x + 150, 700, 30)).join('') + B(-790, 355, 790, 355, 60) + R(-880, 690, 880, 710),
+    S: () => B(0, 355, -360, 0, 30) + B(0, 355, 360, 0, 30) + B(0, 355, -330, 700, 30) + B(0, 355, 330, 700, 30) + R(-50, 330, 50, 380, 'ac') + R(-380, 690, -260, 710) + R(260, 690, 380, 710) },
+  { n: 'Most', d: 'Podélný příhradový nosník jako železniční most, s viditelnými šrouby místo nýtů. Nohy zboku tvoří písmeno A.', mat: 'jekl 50×50, pásovina 40×5, šrouby M10', m: ['K2'], st: 'obdélník, pracovní', nar: 3, why: 'Industriální vzhled; rozteč příhrad a počet polí podle délky stolu.',
+    F: () => { let s = posts(800, 50) + B(-860, 690, 860, 690, 40) + B(-700, 480, 700, 480, 40); range(-700, 525, 175).forEach((x, i) => { s += B(x, i % 2 ? 690 : 480, x + 175, i % 2 ? 480 : 690, 22); }); range(-700, 700, 175).forEach((x) => { s += Ci(x, 690, 7, 'hole') + Ci(x, 480, 7, 'hole'); }); return s; },
+    S: () => B(-380, 0, -60, 690, 50) + B(380, 0, 60, 690, 50) + B(-250, 200, 250, 200, 30) + R(-120, 670, 120, 710) },
+  { n: 'Mondrian', d: 'Bok je rám rozdělený jekly různých profilů do polí jako obraz Pieta Mondriana. Dvě pole jsou zaplněná barevným plechem.', mat: 'jekl 40×40 a 20×20, plech 3 mm v barvě RAL', m: ['K2', 'C2'], st: 'obdélník, konferenční', nar: 3, why: 'Dělení i barvy polí si zákazník skládá sám, každý stůl je originál.',
+    F: () => posts(760) + top(-760, 760) + B(-760, 20, 760, 20, 40),
+    S: () => R(-360, 200, -120, 420, 'ac') + R(150, 420, 360, 690, 'bl') + R(-120, 20, 150, 200, 'ye') + posts(380) + B(-400, 20, 400, 20, 40) + top(-400, 400) + B(-120, 0, -120, 710, 20) + B(-380, 420, 380, 420, 20) + B(150, 420, 150, 710, 20) + B(-380, 200, 150, 200, 20) + B(150, 0, 150, 200, 20) },
+  { n: 'Šroubovice', d: 'Středový sloup z 34 čtverců plechu 10 mm, každý pootočený o 3°. Shora vypadá jako rozeta, z boku se obrys vlní.', mat: 'plech 10 mm, závitová tyč M16 středem', m: ['C2'], st: 'kulatý', nar: 3, why: 'Úhel natočení, tvar plátů (čtverec, šestiúhelník) i počet pater se volí.',
+    F: () => twist('F'), T: () => twist('T'), round: true },
+  { n: 'Krystal', d: 'Nohy jako nepravidelný krystal: hrany z jeklu 20×20 svařené do mnohostěnu. Stěny mohou zůstat otevřené nebo se zasklí.', mat: 'jekl 20×20', m: ['K2'], st: 'obdélník, konferenční', nar: 5, why: 'Každý krystal je jiný; úhly počítá program, řezy dělá K2.',
+    F: () => crystal(-560, 1) + crystal(560, -1) + top(-780, 780, 24), S: () => crystal(0, 1.6) },
+  { n: 'Puzzle', d: 'Plechové boky a podélná spojka do sebe zapadají zámky a drží je ocelové klínky. Bez svaru a bez nářadí, posílá se rozložená v krabici.', mat: 'plech 8 mm', m: ['C2'], st: 'obdélník, konferenční', nar: 2, why: 'Tvar boků je volný, rozebírá se za minutu, levná doprava.',
+    F: () => B(-720, 0, -720, 710, 16, 'pl') + B(720, 0, 720, 710, 16, 'pl') + R(-830, 440, 830, 520, 'pl') + P([[-770, 420], [-750, 420], [-750, 540], [-770, 540]], 'ac') + P([[770, 420], [750, 420], [750, 540], [770, 540]], 'ac') + top(-720, 720, 20),
+    S: () => '<path class="pl" fill-rule="evenodd" d="M-400,' + Y(0) + 'L-250,' + Y(0) + 'L0,' + Y(380) + 'L250,' + Y(0) + 'L400,' + Y(0) + 'L310,' + Y(710) + 'L-310,' + Y(710) + 'Z M-50,' + Y(440) + 'H50V' + Y(520) + 'H-50Z"/>' + R(-40, 450, 40, 510, 'pl') },
+  { n: 'Lamely', d: 'Podél stolu stojí řada svislých pásovin, každá pootočená o kus víc. Při chůzi kolem stolu se stěna otevírá a zavírá jako žaluzie.', mat: 'pásovina 80×8, jekl 30×30', m: ['K2'], st: 'obdélník, konferenční', nar: 3, why: 'Průběh natočení (vlna, spirála) se navrhuje pro daný prostor.',
+    F: () => { let s = ''; range(-800, 800, 100).forEach((x, i) => { const a = i / 16 * Math.PI, w = 80 * Math.abs(Math.cos(a)) + 8 * Math.abs(Math.sin(a)); s += R(x - w / 2, 30, x + w / 2, 680, 'pl'); }); return s + B(-830, 15, 830, 15, 30) + B(-830, 695, 830, 695, 30) + B(-830, 0, -830, 710, 30) + B(830, 0, 830, 710, 30); },
+    S: () => posts(380, 30) + R(-395, 0, -365, 30) + R(365, 0, 395, 30) + B(-380, 695, 380, 695, 30) + B(-380, 15, 380, 15, 30) + R(-4, 30, 4, 680, 'pl') + R(-40, 30, 40, 680, 'gl') },
+  { n: 'Paprsky', d: 'Z náboje uprostřed vybíhají paprsky z kulatiny nahoru k prstenci pod deskou a dolů k prstenci na zemi. Shora tvoří slunce.', mat: 'kulatina Ø 14–16, trubka Ø 140', m: ['K2'], st: 'kulatý', nar: 4, why: 'Počet paprsků a jejich úhly se mění podle průměru desky.',
+    F: () => rays('F'), T: () => rays('T'), round: true },
+  { n: 'Origami', d: 'Noha poskládaná z trojúhelníků plechu svařených do lomené plochy, jako skládaný papír. Každá plocha odráží světlo jinak.', mat: 'plech 4 mm', m: ['C2'], st: 'obdélník, konferenční', nar: 4, why: 'Rozvin plochy se počítá pro každý tvar, svary se brousí do hladka.',
+    F: () => origami(-620, 1) + origami(620, -1) + top(-820, 820, 20), S: () => origami(0, 1.5) }
+];
+
+const KEY = 'umelecke-navrhy-vyber';
+let pick = new Set(), filt = 'vse';
+try { pick = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...pick])); } catch (e) {} };
+const view = (lab, vb, body) => { const w = vb === 'T' ? 790 : VB[vb].split(' ')[2]; return '<figure style="flex:' + w + ' 1 0"><svg viewBox="' + VB[vb] + '" role="img" aria-label="' + lab + '">' + body + '</svg><figcaption>' + lab + '</figcaption></figure>'; };
+const floor = (vb) => vb === 'T' ? '' : '<line class="fl" x1="-960" y1="760" x2="960" y2="760"/>';
+function card(o) {
+  const on = pick.has(o.n), id = 'p-' + o.n.normalize('NFD').replace(/[^\w]/g, '');
+  const fv = view('Zepředu', 'F', floor('F') + o.F() + (o.round ? deskO : deskF));
+  const sv = o.T ? view('Shora', 'T', o.T()) : view('Zboku', 'S', floor('S') + o.S() + deskS);
+  const nar = '<span class="nar" title="Náročnost výroby ' + o.nar + ' z 5">Náročnost ' + [1, 2, 3, 4, 5].map((i) => '<i class="' + (i <= o.nar ? 'f' : '') + '"></i>').join('') + '</span>';
+  return '<article class="card' + (on ? ' on' : '') + '" data-n="' + o.n + '"><div class="hd"><h2>' + o.n + '</h2>' + nar + '</div><div class="vw">' + fv + sv + '</div><p class="d">' + o.d + '</p><div class="tags"><span>' + o.mat + '</span><span>' + o.m.map((m) => m === 'K2' ? 'K2 jekly' : 'C2 plech').join(' + ') + '</span><span>stůl: ' + o.st + '</span></div><p class="why"><b>Na zakázku:</b> ' + o.why + '</p><label class="pick" for="' + id + '"><input type="checkbox" id="' + id + '" data-n="' + o.n + '"' + (on ? ' checked' : '') + '> Rozpracovat tenhle</label></article>';
+}
+const grid = document.getElementById('grid');
+function render() {
+  const list = D.filter((o) => filt === 'vse' || (filt === 'vybrane' ? pick.has(o.n) : filt === 'kulatý' ? o.st.indexOf('kulatý') >= 0 : o.m.indexOf(filt) >= 0));
+  grid.innerHTML = list.length ? list.map(card).join('') : '<p class="empty">Zatím nic. Zaškrtni návrhy, které se ti líbí.</p>';
+  status();
+}
+function status() {
+  const names = D.filter((o) => pick.has(o.n)).map((o) => o.n);
+  document.getElementById('cnt').textContent = 'Vybráno ' + names.length + ' z ' + D.length;
+  document.getElementById('txt').value = names.length ? 'Rozpracuj umělecké podnože: ' + names.join(', ') : '';
+}
+grid.addEventListener('change', (e) => {
+  const n = e.target.dataset.n; if (!n) return;
+  e.target.checked ? pick.add(n) : pick.delete(n); save();
+  e.target.closest('.card').classList.toggle('on', e.target.checked);
+  if (filt === 'vybrane') render(); else status();
+});
+document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
+  filt = b.dataset.f; document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c === b)); render();
+}));
+document.getElementById('clr').addEventListener('click', () => { pick.clear(); save(); render(); });
+document.getElementById('cpy').addEventListener('click', () => {
+  const t = document.getElementById('txt'), out = document.getElementById('out');
+  out.classList.add('show');
+  if (!t.value) { t.value = 'Nic není vybráno.'; return; }
+  t.select();
+  try { navigator.clipboard.writeText(t.value).then(() => { document.getElementById('cpy').textContent = 'Zkopírováno'; setTimeout(() => { document.getElementById('cpy').textContent = 'Kopírovat výběr'; }, 1600); }, () => {}); } catch (e) {}
+});
+render();
+}
+</script>
+</body>
+</html>

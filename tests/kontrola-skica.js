@@ -33,7 +33,7 @@ check(S.frame([0, 0, 0], [100, 0, 0], 0).v[2] === 1 && S.frame([0, 0, 0], [0, 0,
 /* hotové modely z konfigurátoru → skica */
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'skica-'));
 const files = [];
-require(path.join(__dirname, '..', 'core.js')); require(path.join(__dirname, '..', 'vyvoj.js'));
+require(path.join(__dirname, '..', 'core.js')); require(path.join(__dirname, '..', 'vyvoj.js')); require(path.join(__dirname, '..', 'galerie.js'));
 const PZ = globalThis.Podnoze, VY = globalThis.Vyvoj;
 PZ.allModels().forEach((md) => {
   const E = VY.ext.owns(md.id) ? VY : PZ;
@@ -41,10 +41,10 @@ PZ.allModels().forEach((md) => {
   const m = S.emptyModel(); let r;
   try { r = S.importBuild(m, E.build(cfg)); } catch (e) { check(false, 'model ' + md.id + ': ' + e.message); return; }
   const C = S.checks(m), B = S.bounds(m), J = S.exportJSON(m), back = S.exportJSON(S.importJSON(JSON.parse(JSON.stringify(J))));
-  check(m.members.length >= 4 && C.length === 0 && !r.skipped.length, 'model ' + md.id + ' (' + md.lab + '): ' + m.members.length + ' prutů, ' + m.plates.length + ' desek, upozornění ' + C.length);
+  check((md.art ? m.members.length + m.plates.length : m.members.length) >= 4 && C.length === 0 && !r.skipped.length, 'model ' + md.id + ' (' + md.lab + '): ' + m.members.length + ' prutů, ' + m.plates.length + ' desek, upozornění ' + C.length);
   check(B && Math.abs(B.size[0] - cfg.L) <= 2 && Math.abs(B.size[1] - cfg.W) <= 2 && Math.abs(B.size[2] - cfg.H) <= 40, 'model ' + md.id + ': obrys ' + (B && B.size.join(' × ')) + ' (stůl ' + cfg.L + ' × ' + cfg.W + ' × ' + cfg.H + ')');
   check(JSON.stringify(back) === JSON.stringify(J), 'model ' + md.id + ': export → import → export beze změny');
-  const tubes = (E.build(cfg).parts || []).length;
+  const tubes = (E.build(cfg).parts || []).filter((p) => !p.prof || /^jekl/.test(p.prof)).length;   // umělecké modely mají i kulatiny a trubky
   check(m.members.filter((x) => x.prof.startsWith('jekl')).length === tubes, 'model ' + md.id + ': každý jekl je prut (' + tubes + ')');
   if (['4N', 'KS', 'PV'].includes(md.id)) { const f = path.join(tmp, md.id + '.skica.json'); fs.writeFileSync(f, JSON.stringify(J)); files.push(f); }
 });

@@ -382,7 +382,7 @@
     c = c || {};
     const o = P.normalize(Object.assign({}, c, { model: 'U' }));
     const lg = LEGACY[c.model] || {};
-    o.model = ['PV', 'KS', 'TJ'].indexOf(c.model) >= 0 ? c.model : 'PZ';
+    o.model = ['PV', 'KS', 'TJ'].indexOf(c.model) >= 0 || ART[c.model] ? c.model : 'PZ';
     o.trA = [250, 300, 350, 400].indexOf(Number(c.trA)) >= 0 ? Number(c.trA) : 300;
     o.trH = [400, 450, 500, 550, 600, 650].indexOf(Number(c.trH)) >= 0 ? Number(c.trH) : 450;
     o.trJ = KS_JEKL.some((j) => j.id === c.trJ) ? c.trJ : '60x30';
@@ -408,6 +408,7 @@
     if (!mountOk(o.mount, o.top, jw)) o.mount = ['vrut', 'svorniky', 'lepeni'].find((m) => mountOk(m, o.top, jw));
     if (SIZES.indexOf(o.size) < 0) { o.size = 40; o.t = 2; }
     o.L = Math.max(o.L, 900); o.W = o.shape === 'circle' ? o.L : Math.max(o.W, 600); o.H = Math.max(o.H, 550);
+    if (ART[o.model]) ART[o.model].normalize(c, o, H);
     return o;
   }
 
@@ -863,13 +864,176 @@
     return { cfg, checks, fab: [], overall: lvls.indexOf('bad') >= 0 ? 'bad' : lvls.indexOf('warn') >= 0 ? 'warn' : 'ok', singular: false, capKg: capN / 9.81 / 1.5, sway, dz1: 0, stab, graph: null };
   }
 
+  /* ====================== galerie dalších uměleckých modelů (galerie.js) ======================
+     Model se zaregistruje přes Vyvoj.ext.art.register(def), def = {
+       id, lab, desc, icon (SVG path 64×48), note?, noSize? (nepoužívá profil jeklu z Kroku 3),
+       keys: [klíče cfg, které model používá – jdou do klíče mezipaměti],
+       normalize(c, o, H) – z c doplní o[klíče] (o už má L, W, H, td, size, t, mount, shape, …),
+       opts(cfg, H) -> [{ key, lab, items: [[hodnota, popis]] }] – volby v Kroku 1,
+       sub(cfg) -> krátký popis profilu do hlavičky, describe(cfg, H) -> text do poptávky,
+       build(cfg, H) -> H.finish(cfg, acc), audit(cfg, B, H) -> H.artAudit(cfg, B, {...}) }.
+     Pomocné funkce H jsou definované u API (konec souboru). */
+  const ART = {};
+  function registerArt(def) {
+    // zkratka nesmí patřit modelu z core.js (jinak by Dílna i audit počítaly cizí tvar)
+    if ((P.MODELS || []).some((m) => m.id === def.id) || (!ART[def.id] && MODELS.some((m) => m.id === def.id))) throw new Error('Model ' + def.id + ' (' + def.lab + '): zkratka už je obsazená');
+    ART[def.id] = def;
+    if (!MODELS.some((m) => m.id === def.id)) MODELS.push({ id: def.id, lab: def.lab, desc: def.desc, icon: def.icon, note: def.note || 'Nový model z galerie – geometrie a výrobní podklady se ještě ověřují.', wip: true, art: true, testing: false, noSize: !!def.noSize });
+  }
+  // poloprostor n·(x − p) ≤ 0 (velký kvádr pro ořezy průnikem)
+  function half(p, n) {
+    const u = vunit(n), a = vunit(Math.abs(u[2]) < 0.9 ? vcross(u, [0, 0, 1]) : vcross(u, [1, 0, 0])), b = vcross(u, a);
+    return prism(p, u, a, b, -BIG, 0, -BIG, BIG, -BIG, BIG);
+  }
+  // rámec dílu: u = osa, w = směr strany a (side, jinak vodorovně), v = w × u
+  function frameAx(F, T, side) {
+    const d = vsub(T, F), L = vlen(d), u = vmul(d, 1 / L);
+    let w = side ? vsub(side, vmul(u, vdot(side, u))) : vcross([0, 0, 1], u);
+    if (vlen(w) < 1e-6) w = vcross([1, 0, 0], u);
+    if (vlen(w) < 1e-6) w = vcross([0, 1, 0], u);
+    w = vunit(w);
+    return { p1: F, p2: T, u, v: vcross(w, u), w, L };
+  }
+  const cutsOf = (F, T) => { const u = vunit(vsub(T, F)); return [{ p: F, n: vmul(u, -1) }, { p: T, n: u }]; };
+  const zCut = (z, keepAbove) => ({ p: [0, 0, z], n: [0, 0, keepAbove ? -1 : 1] });
+  const angTxt = (m, cuts) => (cuts || []).slice(0, 2).map((c) => Math.round(Math.acos(Math.min(1, Math.abs(vdot(vunit(c.n), m.u)))) * 1800 / Math.PI) / 10).join(' / ');
+  /* jekl a × b (a ve směru w, b ve směru v), stěna t; cuts = ořezové roviny {p, n} (ponechá n·(x − p) ≤ 0), první dvě = konce dílu */
+  function rtube(F, T, a, b, t, cuts, side) {
+    const m = frameAx(F, T, side);
+    let s = prism(F, m.u, m.v, m.w, -400, m.L + 400, -b / 2, b / 2, -a / 2, a / 2);
+    if (t) s = s.subtract(prism(F, m.u, m.v, m.w, -401, m.L + 401, -b / 2 + t, b / 2 - t, -a / 2 + t, a / 2 - t));
+    (cuts || cutsOf(F, T)).forEach((c) => { s = s.intersect(half(c.p, c.n)); });
+    return { m, sol: s, cutTxt: angTxt(m, cuts || cutsOf(F, T)) };
+  }
+  /* kulatina (t = 0) nebo trubka Ø d × t, n-úhelník */
+  function rbar(F, T, d, t, cuts, n) {
+    const m = frameAx(F, T), o = vsub(F, vmul(m.u, 400));
+    let s = cylAlong(o, m.u, d / 2, m.L + 800, n || 16);
+    if (t) s = s.subtract(cylAlong(vsub(o, m.u), m.u, d / 2 - t, m.L + 802, n || 16));
+    (cuts || cutsOf(F, T)).forEach((c) => { s = s.intersect(half(c.p, c.n)); });
+    return { m, sol: s, cutTxt: angTxt(m, cuts || cutsOf(F, T)) };
+  }
+  const tubePart = (name, prof, r, feat) => ({ poz: '?', name, m: r.m, solid: toBrep(r.sol), csg: r.sol, prof, cutTxt: r.cutTxt, feat: feat || '' });
+  /* rovinný konvexní mnohoúhelník ve 3D -> souřadnice v rovině (e1, e2), normála n */
+  function planar(pts3) {
+    const o = pts3[0], e1 = vunit(vsub(pts3[1], o));
+    let n = null;
+    for (let i = 2; i < pts3.length && !n; i++) { const c = vcross(e1, vsub(pts3[i], o)); if (vlen(c) > 1e-6) n = vunit(c); }
+    const e2 = vcross(n, e1);
+    return { o, e1, e2, n, pts2: pts3.map((p) => [vdot(vsub(p, o), e1), vdot(vsub(p, o), e2)]) };
+  }
+  /* plech: konvexní obrys pts3 (rovinný), tloušťka t do směru −n (nebo dirSign = 1 ve směru n), otvory [[x, y, z, r]] kolmo k plechu,
+     inner = vnitřní konvexní výřez (body 3D v rovině). Vrátí { solid (CSG), box (B-rep), plate (pro DXF) }. */
+  function plate3(name, pts3, t, opts) {
+    opts = opts || {};
+    const pl = planar(pts3), sg = opts.dirSign || -1, off = vmul(pl.n, sg * t);
+    const prismOf = (P3, ext) => {   // P3 v rovině, protažení o t (+ ext na obě strany)
+      const a = P3.map((p) => vsub(p, vmul(pl.n, sg * ext))), b = P3.map((p) => vadd(vadd(p, off), vmul(pl.n, sg * ext)));
+      const polys = [new Poly(a.slice().reverse()), new Poly(b)];
+      for (let i = 0; i < a.length; i++) { const j = (i + 1) % a.length; polys.push(new Poly([a[i], a[j], b[j], b[i]].map((x) => x.slice()))); }
+      const sol = new Solid(polys); if (sol.volume() < 0) sol.polys.forEach((q) => q.flip()); return sol;
+    };
+    let s = prismOf(pts3, 0);
+    if (opts.inner) s = s.subtract(prismOf(opts.inner, 1));
+    (opts.holes || []).forEach(([x, y, z, r]) => { const c = [x, y, z]; s = s.subtract(cylAlong(vsub(c, vmul(pl.n, 2 * t + 2)), pl.n, r, 4 * t + 4, 20)); });
+    (opts.cuts || []).forEach((c) => { s = s.intersect(half(c.p, c.n)); });
+    const xs = pl.pts2.map((p) => p[0]), ys = pl.pts2.map((p) => p[1]), mx = Math.min(...xs), my = Math.min(...ys);
+    const loc = (p) => { const d = vsub(p, pl.o); return [vdot(d, pl.e1) - mx, vdot(d, pl.e2) - my]; };
+    const plate = { name, w: Math.max(...xs) - mx, l: Math.max(...ys) - my, t, q: 1, kind: 'plech', poly: pl.pts2.map(([x, y]) => [x - mx, y - my]),
+      holes: (opts.holes || []).map(([x, y, z, r]) => loc([x, y, z]).concat([r])), ovals: [] };
+    if (opts.inner) plate.polys = [opts.inner.map(loc)];
+    const box = toBrep(s); box.paint = opts.paint || 'fin'; if (opts.label) box.label = opts.label;
+    return { solid: s, box, plate };
+  }
+  /* vodorovný plech z konvexního obrysu v XY (z0 = spodní plocha) */
+  const plateXY = (name, poly2, z0, t, opts) => plate3(name, poly2.map(([x, y]) => [x, y, z0 + t]), t, Object.assign({}, opts || {}, { holes: ((opts && opts.holes) || []).map(([x, y, r]) => [x, y, z0 + t / 2, r]), inner: opts && opts.inner ? opts.inner.map(([x, y]) => [x, y, z0 + t]) : undefined }));
+  /* pásovina / plotna pod deskou s otvory podle uchycení (stejně jako u ostatních modelů) */
+  function deskBar(acc, cfg, c2, d, L, w, name, forbid) {
+    const plan = barPlan(c2, d, L, w, forbid || [], cfg.mount), Ht = cfg.H - cfg.td;
+    plan.t = cfg.barT;
+    const br = toBrep(barSolid(plan, Ht - cfg.barT, Ht)); br.paint = 'fin';
+    acc.plateBoxes.push(br); acc.plates.push(barPlate(plan, null, name));
+    const bar = { id: 'P' + (acc.bars.length + 1), name, plan };
+    acc.bars.push(bar);
+    return bar;
+  }
+  /* jekl pod deskou jako nosič desky: otvory v horní stěně podle uchycení a montážní kapsy ve spodní (jako u Trojúhelníků).
+     sol = těleso jeklu (CSG), c2/d = střed a směr v půdorysu, L = délka, w = šířka jeklu, wall = stěna, hRail = výška jeklu */
+  function railMount(acc, cfg, sol, c2, d, L, w, wall, hRail, name, forbid) {
+    const Ht = cfg.H - cfg.td, plan = barPlan(c2, d, L, w, forbid || [], cfg.mount), nn = [-d[1], d[0]];
+    const P2 = (u, v) => [c2[0] + d[0] * u + nn[0] * v, c2[1] + d[1] * u + nn[1] * v];
+    plan.holes.forEach(([k2, u, r, ol, v]) => {
+      const pts = (rr) => (k2 === 'oval' ? stadium(u, 0, ol || 40, rr, 8) : circle(u, v || 0, rr, 20)).map(([x, y]) => P2(x, y));
+      sol = sol.subtract(extrude(pts(r), Ht - wall - 1, Ht + 1));
+      const ra = k2 === 'oval' ? 2 * Math.max(r / 2 + 3, 7) : Math.max(r + 3, 7);
+      sol = sol.subtract(extrude(pts(ra), Ht - hRail - 1, Ht - hRail + wall + 1));
+    });
+    plan.t = wall;
+    acc.bars.push({ id: 'R' + (acc.bars.length + 1), name, plan });
+    return sol;
+  }
+  const newAcc = () => ({ parts: [], plateBoxes: [], plates: [], hwBodies: [], bars: [], notes: [], hw: [], extraCost: 0, weldJoints: 0 });
+  /* dokončení: pozice shodných dílů, spojovací materiál, rozměry */
+  function finish(cfg, acc, G) {
+    const sig = [];
+    acc.parts.forEach((pt) => {
+      const k = pt.name + '|' + pt.prof + '|' + Math.round(P.partLength(pt)) + '|' + Math.round(P.volume(pt.solid) / 50);
+      let i = sig.indexOf(k); if (i < 0) { sig.push(k); i = sig.length - 1; }
+      pt.poz = 'J' + (i + 1);
+    });
+    acc.parts.sort((p1, p2) => Number(p1.poz.slice(1)) - Number(p2.poz.slice(1)));
+    const kit = mountKit(cfg, acc.bars), Ht = cfg.H - cfg.td;
+    kit.studs.forEach(([x, y]) => acc.hwBodies.push(toBrep(extrude(circle(x, y, 4, 12), Ht, Ht + kit.studL))));
+    let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+    acc.parts.map((pt) => pt.solid).concat(acc.plateBoxes).forEach((b) => b.verts.forEach((q) => { mnx = Math.min(mnx, q[0]); mxx = Math.max(mxx, q[0]); mny = Math.min(mny, q[1]); mxy = Math.max(mxy, q[1]); }));
+    const Lf = Math.round(2 * Math.max(-mnx, mxx)), Wf = Math.round(2 * Math.max(-mny, mxy));
+    for (let i = acc.notes.length - 1; i >= 0; i--) if (acc.notes.indexOf(acc.notes[i]) < i) acc.notes.splice(i, 1);
+    return { cfg, parts: acc.parts, plates: acc.plates, plateBoxes: acc.plateBoxes, hwBodies: acc.hwBodies, boltPts: [], hw: kit.hw.concat(acc.hw), kit, extraCost: acc.extraCost,
+      dims: { Lf, Wf, Hf: Ht }, bolted: false, G: G || {}, notes: acc.notes, bars: acc.bars, weldJoints: acc.weldJoints };
+  }
+  const lvOf = (x, ok, warn, lower) => lower ? (x >= ok ? 'ok' : x >= warn ? 'warn' : 'bad') : (x <= ok ? 'ok' : x <= warn ? 'warn' : 'bad');
+  /* stabilita proti převržení: feet = body opření na zemi [[x, y]] */
+  function stabOf(cfg, B, feet) {
+    const hull = P.convexHull(feet), DL = cfg.dmode === 'own' ? cfg.dL : cfg.L, DW = cfg.dmode === 'own' ? cfg.dW : cfg.W;
+    const Vf = cfg.L >= 1600 ? 400 : cfg.L < 800 ? 200 : 300, deskKg = 15 * DL * DW / 1e6, Wt = (massOf(B) + deskKg) * 9.81;
+    const probe = P.deskOutline(cfg.shape, DL, DW).map((q) => { const r2 = Math.hypot(q[0], q[1]); return [q[0] * (1 - 50 / r2), q[1] * (1 - 50 / r2)]; });
+    let stab = Infinity;
+    for (let k = 0; k < hull.length; k++) {
+      const a = hull[k], b = hull[(k + 1) % hull.length], ex = [b[0] - a[0], b[1] - a[1]], le = Math.hypot(ex[0], ex[1]), nO = [ex[1] / le, -ex[0] / le];
+      const dist = (q) => (q[0] - a[0]) * nO[0] + (q[1] - a[1]) * nO[1], cgArm = -dist([0, 0]);
+      probe.forEach((q) => { const d = dist(q); if (d > 0) stab = Math.min(stab, (Wt * cgArm) / (Vf * d)); });
+    }
+    return { stab, Vf, deskKg };
+  }
+  /* audit modelu z galerie: X = { feet, pt: [MPa, popis], weld: [MPa, popis], cap: [kg, popis], sway: [mm, popis, síla N], extra: [checks] } */
+  function artAudit(cfg, B, X) {
+    const S = stabOf(cfg, B, X.feet), checks = [];
+    const add = (id, lab, val, unit, lvl, hint) => checks.push({ id, lab, val, unit, lvl, hint });
+    add('pt', 'Bodová síla 1000 N (napětí)', X.pt[0], 'MPa', lvOf(X.pt[0], SIG_ALLOW, 235), X.pt[1]);
+    add('weld', 'Svary při 1000 N', X.weld[0], 'MPa', lvOf(X.weld[0], WELD_ALLOW, 260), X.weld[1]);
+    add('cap', 'Nosnost rovnoměrně', Math.min(999, Math.floor(X.cap[0] / 10) * 10), 'kg', lvOf(X.cap[0], 150, 80, true), X.cap[1]);
+    add('sway', 'Vyklonění při ' + (X.sway[2] || 400) + ' N do boku', X.sway[0], 'mm', lvOf(X.sway[0], 5, 10), X.sway[1]);
+    const dfl = X.defl || [0, 'průhyb se u tohoto tvaru zvlášť nepočítá – je zahrnutý v bodové síle'];
+    add('defl', 'Průhyb při 1000 N', dfl[0], 'mm', lvOf(dfl[0], 3, 6), dfl[1]);
+    (X.extra || []).forEach((c) => { if (!checks.some((k) => k.id === c.id)) checks.push(c); });
+    add('stab', 'Stabilita proti převržení', S.stab === Infinity ? 99 : Math.min(99, S.stab), '× rezerva', lvOf(S.stab, 1.5, 1.0, true), S.Vf + ' N 50 mm od hrany desky, deska ' + S.deskKg.toFixed(0) + ' kg');
+    const fab = B.notes.map((t) => ({ lvl: 'warn', t })).concat(X.fab || []);
+    B.parts.forEach((p) => { const L = P.partLength(p); if (L > 6400) fab.push({ lvl: 'bad', t: p.name + ': délka ' + Math.round(L) + ' mm přesahuje tyč 6,5 m.' }); });
+    const lvls = checks.map((c) => c.lvl).concat(fab.map((f) => f.lvl));
+    return { cfg, checks, fab, overall: lvls.indexOf('bad') >= 0 ? 'bad' : lvls.indexOf('warn') >= 0 ? 'warn' : 'ok', singular: false, capKg: X.cap[0], sway: X.sway[0], dz1: 0, stab: S.stab, graph: null };
+  }
+  /* průřezové charakteristiky (mm): jekl a × b × t (ohyb kolem osy rovnoběžné s a), trubka, kulatina */
+  const secRect = (a, b, t) => { const I = (a * b * b * b - (a - 2 * t) * Math.pow(b - 2 * t, 3)) / 12; return { A: a * b - (a - 2 * t) * (b - 2 * t), I, W: I / (b / 2) }; };
+  const secRound = (d, t) => { const di = t ? d - 2 * t : 0, I = Math.PI * (Math.pow(d, 4) - Math.pow(di, 4)) / 64; return { A: Math.PI * (d * d - di * di) / 4, I, W: I / (d / 2) }; };
+
   const cache = new Map();
   function build(cfgIn) {
     const cfg = normalize(cfgIn);
-    const key = [cfg.model, cfg.pvLay, cfg.ksD, cfg.ksT, cfg.ksM, cfg.ksG, cfg.ksMat, cfg.ksJ, cfg.trA, cfg.trH, cfg.trJ, cfg.joint, cfg.top, cfg.L, cfg.W, cfg.H, cfg.td, cfg.size, cfg.t, cfg.mount, cfg.barT, cfg.barW, cfg.barL, cfg.plL, cfg.plS, cfg.rjp, cfg.shape, cfg.dmode, cfg.dL, cfg.dW].join('|');
+    const key = [cfg.model, cfg.pvLay, cfg.ksD, cfg.ksT, cfg.ksM, cfg.ksG, cfg.ksMat, cfg.ksJ, cfg.trA, cfg.trH, cfg.trJ, cfg.joint, cfg.top, cfg.L, cfg.W, cfg.H, cfg.td, cfg.size, cfg.t, cfg.mount, cfg.barT, cfg.barW, cfg.barL, cfg.plL, cfg.plS, cfg.rjp, cfg.shape, cfg.dmode, cfg.dL, cfg.dW, cfg.barT, cfg.fin].concat(ART[cfg.model] ? ART[cfg.model].keys.map((k) => cfg[k]) : []).join('|');
     if (cache.has(key)) return Object.assign({}, cache.get(key), { cfg });
     if (cfg.model === 'KS') { const outKS = buildKS(cfg); if (cache.size > 40) cache.clear(); cache.set(key, outKS); return outKS; }
     if (cfg.model === 'TJ') { const outTR = buildTR(cfg); if (cache.size > 40) cache.clear(); cache.set(key, outTR); return outTR; }
+    if (ART[cfg.model]) { const outA = ART[cfg.model].build(cfg, H); outA.cfg = cfg; if (cache.size > 40) cache.clear(); cache.set(key, outA); return outA; }
     const RJp = cfg.top === 'ramj' ? rjOf(cfg) : null, BAR_T = cfg.barT;
     const G = layoutFor(cfg), { s, h, t, Htop, c, legs } = G, Hc = Htop - (RJp ? RJp.h : BAR_T), pav = !!G.pav;
     const parts = [], plateBoxes = [], plates = [], notes = [];
@@ -1126,6 +1290,7 @@
 
   function audit(cfgIn, ratesIn) {
     if (normalize(cfgIn).model === 'KS') { const c2 = normalize(cfgIn); return auditKS(c2, build(c2)); }
+    if (ART[normalize(cfgIn).model]) { const c4 = normalize(cfgIn); return ART[c4.model].audit(c4, build(c4), H); }
     if (normalize(cfgIn).model === 'TJ') { const c3 = normalize(cfgIn); return auditTJ(c3, build(c3)); }
     const cfg = normalize(cfgIn), R = P.rates0(ratesIn), g = graph(cfg), n = g.nodes.length, N = 6 * n, sec = P.sectionOf(cfg.size, cfg.t);
     const F1 = new Float64Array(N); g.tops.forEach((i) => { F1[6 * i + 2] = -1500 / g.tops.length; });
@@ -1230,6 +1395,7 @@
       if (ck('stab').lvl !== 'ok') warns.push('Při opření o okraj desky je stůl na hraně stability – zmenšete přesah desky.');
       if (ck('pt').lvl === 'bad' || ck('weld').lvl === 'bad') warns.push('Při soustředěné zátěži by byla podnož přetížená – zvolte silnější jekl.');
     }
+    if (ART[cfg.model]) warns.push('Nosnost je u tohoto modelu spočítaná zjednodušeně – dílna konstrukci před výrobou ověří.');
     if (cfg.model === 'TJ') warns.push('Výpočet nosnosti Trojúhelníků je zjednodušený – před výrobou ověřte konstrukci.');
     B.notes.forEach((x) => warns.push(x));
     B.kit.warns.forEach((x) => warns.push(x));
@@ -1245,6 +1411,7 @@
 
   function describe(cfg) { return describe0(cfg) + (cfg.nohy && cfg.nohy !== 'nic' ? ', pod nohy ' + P.FEET.find((x) => x.id === cfg.nohy).txt : ''); }
   function describe0(cfg) {
+    if (ART[cfg.model]) return ART[cfg.model].describe(cfg, H);
     const M = cfg.model === 'TJ' ? { lab: 'Trojúhelníky', tr: true } : MODELS.find((m) => m.id === cfg.model) || MODELS[0];
     const F = P.finOf(cfg), S = P.SHAPES.find((x) => x.id === cfg.shape);
     const desk = cfg.shape === 'circle' ? 'Ø ' + P.nf(cfg.L) : P.nf(cfg.L) + ' × ' + P.nf(cfg.W);
@@ -1254,7 +1421,14 @@
     return M.lab + ' (umělecká, ' + (M.pav ? 'nohy: ' + PV_LAYS.find((x) => x.id === cfg.pvLay).lab.toLowerCase() + ', ' : 'nohy: ' + J.lab.toLowerCase() + ', ') + 'nahoře: ' + T.lab + '), ' + desk + ' × ' + P.nf(cfg.H) + ' mm, jekl ' + cfg.size + '×' + cfg.size + '×' + cfg.t + ', svařovaná, ' + F.lab + ', deska ' + S.lab.toLowerCase() + ' ' + cfg.td + ' mm, uchycení: ' + mountOf(cfg.mount).lab.toLowerCase();
   }
 
-  const API = { MODELS, MOUNTS, JOINTS, TOPS, PV_LAYS, KS_ROD, KS_GAP, KS_JEKL, topsFor, BAR_TS, BAR_STD, PL_L, RJ, rjOf, mountOk, owns, normalize, build, analyze, audit, describe, layout, csg: { Solid, box, prism, extrude, toBrep } };
+  const H = { P, V: { vsub, vadd, vmul, vdot, vcross, vlen, vunit }, Solid, Poly, box, prism, extrude, extrudeX, cylAlong, offsetPoly, slab, half, toBrep, BIG,
+    frameAx, cutsOf, zCut, rtube, rbar, tubePart, planar, plate3, plateXY, deskBar, railMount, newAcc, finish, artAudit, stabOf, lvOf, secRect, secRound, massOf,
+    barPlan, barSolid, barPlate, mountKit, circle, stadium, clamp, nf1, SIG_ALLOW, WELD_ALLOW, E,
+    deskDims: (cfg) => [cfg.dmode === 'own' ? cfg.dL : cfg.L, cfg.dmode === 'own' ? cfg.dW : cfg.W],
+    xEnd: (cfg, depth) => { const DL = cfg.dmode === 'own' ? cfg.dL : cfg.L; return Math.round(Math.max(DL / 2 - Math.max(100, 0.1 * DL) - depth / 2, 250)); },
+    descTail: (cfg) => { const F = P.finOf(cfg), S = P.SHAPES.find((x) => x.id === cfg.shape), desk = cfg.shape === 'circle' ? 'Ø ' + P.nf(cfg.L) : P.nf(cfg.L) + ' × ' + P.nf(cfg.W); return desk + ' × ' + P.nf(cfg.H) + ' mm, ' + F.lab + ', deska ' + S.lab.toLowerCase() + ' ' + cfg.td + ' mm, uchycení: ' + mountOf(cfg.mount).lab.toLowerCase(); },
+    pick: (v, list, def) => (list.indexOf(v) >= 0 ? v : list.map(String).indexOf(String(v)) >= 0 ? list[list.map(String).indexOf(String(v))] : def) };
+  const API = { MODELS, MOUNTS, JOINTS, TOPS, PV_LAYS, KS_ROD, KS_GAP, KS_JEKL, topsFor, BAR_TS, BAR_STD, PL_L, RJ, rjOf, mountOk, owns, normalize, build, analyze, audit, describe, layout, csg: { Solid, box, prism, extrude, toBrep }, art: { register: registerArt, H, ART } };
   P.register(API);
   // stejné rozhraní jako Podnoze, jen s vlastními modely (pro stránku Umělecké)
   root.Vyvoj = Object.assign({}, P, { MODELS, MOUNTS, JOINTS, TOPS, PV_LAYS, KS_ROD, KS_GAP, KS_JEKL, topsFor, BAR_TS, BAR_STD, PL_L, RJ, rjOf, mountOk, SIZES, DEFAULT_CFG: Object.assign({}, P.DEFAULT_CFG, { model: 'PZ' }), normalize, build, analyze, audit, describe, ext: API });

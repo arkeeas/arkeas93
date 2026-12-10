@@ -5,7 +5,7 @@
 "use strict";
 const path = require("path");
 const ROOT = path.join(__dirname, "..");
-require(path.join(ROOT, "core.js")); require(path.join(ROOT, "vyvoj.js")); require(path.join(ROOT, "gen.js"));
+require(path.join(ROOT, "core.js")); require(path.join(ROOT, "vyvoj.js")); require(path.join(ROOT, "galerie.js")); require(path.join(ROOT, "gen.js"));
 const { validate } = require("./validate-step.js");
 const K = globalThis.Podnoze, G = globalThis.Generator;
 const [L, W, H] = [process.argv[2] || 1600, process.argv[3] || 800, process.argv[4] || 750];
@@ -23,7 +23,7 @@ Vy.MOUNTS.forEach((mo) => { if (Vy.mountOk(mo.id, 'plotny')) wipVars.push({ join
 // Pavouk: obě rozmístění noh
 Vy.TOPS && Vy.TOPS.forEach((tp) => wipVars.push({ joint: 'spojovak', top: tp.id, pvLay: 'plus', mount: 'vrut' }));
 (Vy.RJ || []).forEach((r) => wipVars.push({ joint: 'zamky', top: 'ramj', rjp: r.id, mount: r.w >= 25 ? 'vrut' : 'lepeni' }));
-for (const m of K.allModels()) for (const join of ["weld", "bolt"]) for (const vv of m.wip ? wipVars : [null]) {
+for (const m of K.allModels()) for (const join of ["weld", "bolt"]) for (const vv of m.art ? [null] : m.wip ? wipVars : [null]) {   // modely z galerie kontroluje kontrola-galerie.js
   const A = K.analyze(K.normalize(Object.assign({ model: m.id, L, W, H, join }, vv || {})), K.DEFAULT_RATES);
   if (join === "bolt" && !A.bolted) continue;
   const errs = [];

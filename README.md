@@ -37,6 +37,8 @@ Na GitHubu **Code → Download ZIP**, rozbalit a otevřít `index.html`. 3D náh
 | `gen.js` | výrobní podklady: STEP, DXF, PDF, ZIP |
 | `viewer.js`, `figure.js` | 3D náhled a postava pro měřítko |
 | `vyvoj.js` | umělecké modely (záložka Umělecké), uchycení k desce (`MOUNTS`): vlastní booleovské jádro pro rovinná tělesa, Pohozenec (spojení noh × horní část × uchycení; staré poptávky PZ2/PZ3 se převedou) |
+| `galerie/*.js` | zdroje modelů z galerie (Harfa, Mikado, Vrstevnice, Tensegrita, Strom z větví, Šroubovice, Krystal, Paprsky, Origami); zadání v `galerie/ZADANI.md` |
+| `galerie.js` | **generovaný** soubor, který stránky načítají za `vyvoj.js` – po úpravě `galerie/*.js` spustit `node nastroje/sloz-galerii.js` |
 | `vyvoj.html` | stránka Umělecké |
 | `montaz.html`, `montaz.js` | stránka Testing – rozložení, postup skládání, sonda svářečky |
 | `montaz-core.js` | jádro Testing bez 3D: díly, zámky, dosedací plochy a směry nasazení, kontrola cesty na místo, hledání svarů, přístup hořáku (běží i v Node) |
@@ -78,6 +80,12 @@ node tests/kontrola-skica.js -v
 ```
 Katalog profilů a hmotnosti, báze průřezu (nezávisí na směru kreslení), převod všech podnoží a uměleckých modelů (obrys sedí, každý jekl je prut, bez upozornění), export → import beze změny, úpravy (rozdělení, kopie, zrcadlení) a s python3 i importér do FreeCADu (zkrácení příčky k líci rámu).
 
+### Kontrola modelů z galerie (Node.js 18+)
+```bash
+node tests/kontrola-galerie.js [ID]
+```
+Každý model z `galerie.js` ve výchozím nastavení, v každé volbě a ve třech velikostech stolu (velký, malý, kulatý): platný STEP, uzavřená tělesa, žádné překryvy dílů (průnik těles), kladné přesahy desky, kusovník a uchycení, čas sestavení pod 6 s.
+
 ## Zapnutí odkazu (jednorázově)
 GitHub → **Settings → Pages** → *Deploy from a branch* → `main` / `(root)` → **Save**.
 
@@ -97,6 +105,22 @@ Jeden model **Pohozenec**: 4 nohy do „#“ kolem středu (A/B tvoří X zepře
 **Pavouk** (PV): jen z jeklů, 4 ramena dolů na patky a 4 nahoru ke špičkám. Rozmístění noh: **X v rozích** (±0,3 L × ±0,3 W, patky víc do čtverce, aby úhel úhlopříčky byl 35–55°) nebo **kříž 90°** (dvě delší nohy podél stolu ±0,34 L, dvě kratší přesně kolmo ±0,34 W). Rameno dolů a nahoru na opačné straně leží v jedné přímce (v úhlopříčných rovinách tvoří X). Na každé straně se rameno nahoru a dolů potkají jako „>“ s pokosem ve středu výšky, sousední strany na sebe dosednou rovnými řezy (roviny x = 0 a y = 0) – uprostřed nic dalšího není. U kříže 90° tvoří patky kosočtverec, takže stabilita na rozích obdélníkové desky je slabší. Horní část a uchycení jako u Pohozence (příčné = 2 přes špičky na koncích, „šikmé“ = 2 podélné). V Testing se skládá od ramen k zemi.
 
 **Trojúhelníky** (TJ, zákaznická nabídka v *Podnože*, výpočet v `vyvoj.js`): na každém konci stolu rovinný bok. Spodní trojúhelník (základna na zemi, vrchol ve výšce `trH`) je jeden celý kus jeklu. Horní trojúhelník je obrácený (základna pod deskou) a v místě křížení se přeruší a navaří na spodní, takže oba tvary jsou do sebe zapuštěné a uprostřed vzniká kosočtverec. Volby: šířka základny `trA` (500–800 mm), výška vrcholu `trH` (400–650 mm, vždy nad polovinou výšky) a jekl `trJ`. Nosnost je zjednodušená (`auditTJ`: rovnoměrné zatížení horních pásů, bodová síla, vyklonění, převržení, svar), uchycení k desce jde zvolit stejně jako u ostatních modelů (otvory jsou v horních pásech), bez Testingu (`testing: false`, `tests/kontrola-montaz.js` ho vypisuje jako přeskočený).
+
+### Modely z galerie (`galerie/*.js`)
+
+Každý model je samostatný soubor, který se registruje přes `Vyvoj.ext.art.register({ id, lab, desc, icon, keys, normalize, opts, sub, describe, build, audit })` a používá pomocníky `H` (jekly a kulatiny s ořezy rovinami, plechy s otvory a výřezy pro DXF, uchycení desky pásovinou nebo do horní stěny jeklu, zjednodušený audit). Zkratka nesmí kolidovat s modely z `core.js` (registrace jinak skončí chybou). Volby modelu se na stránce Umělecké ukazují v Kroku 1 pod „Tvar a rozměry“; spojení noh, horní část a pásoviny tam nejsou. Testing je zatím vypnutý (`testing: false`), Skicář i Dílna je převezmou. Nosnost je u všech zjednodušená a stránka na to upozorňuje.
+
+| Model | Zkratka | Konstrukce | Volby |
+|---|---|---|---|
+| Harfa | HF | šikmé rámy z jeklu na koncích, uvnitř struny z kulatiny pod šikmou tyčí | šikmá tyč `hfD`, struny `hfS`, rozteč `hfR` |
+| Mikado | MK | shluk různě nakloněných jeklů na každém konci | viz `galerie/mikado.js` |
+| Vrstevnice | VR | sloupy z vodorovných plechů s mezerou, stažené závitovými tyčemi, odlehčené výřezem | profil `vrP`, odlehčení `vrV`, tloušťka `vrT`, mezera `vrG`, hloubka `vrD` |
+| Tensegrita | TG | konferenční stolek, horní a spodní část visí na nerezových lankách | ramena `tgJ`, lanko `tgC`, mezera `tgG` |
+| Strom z větví | SV | kmen z jeklu, uzlové plechy, větve ve 1–2 patrech, pásoviny pod deskou | kmen `stK`, patra `stP`, rozvětvení `stL` |
+| Šroubovice | SR | pootočené pláty na trubce Ø48,3, kulatá základová deska, kříž pod deskou | tvar `srT`, velikost `srA`, mezera `srG`, pootočení `srR` |
+| Krystal | KY | příhradová noha z koulí a tenkých jeklů | viz `galerie/krystal.js` |
+| Paprsky | PR | náboj z trubky, paprsky z kulatiny k prstencům | viz `galerie/paprsky.js` |
+| Origami | OG | nohy z trojúhelníkových plechů, zúžený pas, plotna na zemi | štíhlost `ogW`, plech `ogT`, natočení `ogV` |
 
 Dřívější modely PZ2 (zámky + příčné pásoviny) a PZ3 (spojovák + šikmé pásoviny) se u starých poptávek převedou automaticky.
 
