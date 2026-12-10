@@ -364,7 +364,7 @@
     const defProf = 'jekl ' + (cfg.size || 40) + 'x' + (cfg.size || 40) + 'x' + (cfg.t || 2);
     (A.parts || []).forEach((pt) => {
       const verts = pt.solid && pt.solid.verts; if (!verts || !verts.length || !pt.m) return;
-      const prof = ensureProfile(model, (pt.prof || defProf).replace(/×/g, 'x')) || ensureProfile(model, defProf);
+      const prof = ensureProfile(model, (pt.prof || defProf).replace(/×/g, 'x').replace(/Ø\s*/g, '')) || ensureProfile(model, defProf);
       const x = norm(sub(pt.m.p2, pt.m.p1)); if (len(x) < 0.5) return;
       memberFromBody(model, prof, verts, x, pt.m.w, { name: (pt.name || '').toLowerCase() });
     });
@@ -390,7 +390,7 @@
       memberFromBody(model, pr, verts, O.axes[0], O.axes[1], { name: 'pásovina' });
     });
     if (o.desk !== false && cfg.td > 0 && cfg.H > 0) {
-      const dl = cfg.dL || cfg.L, dw = cfg.dW || cfg.W;
+      const own = cfg.dmode === 'own', dl = (own && cfg.dL) || cfg.L, dw = (own && cfg.dW) || cfg.W;
       if (dl > 0 && dw > 0) addPlate(model, [-dl / 2, -dw / 2], [dl / 2, dw / 2], cfg.H - cfg.td, cfg.td, 'dřevo', { name: 'deska' });
     }
     model.members.concat(model.plates).forEach((x) => { if (!before.has(x.id)) added.push(x.id); });

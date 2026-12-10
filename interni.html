@@ -340,7 +340,8 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="ral.js?v=20261110a"></script>
 <script src="core.js?v=20261110a"></script>
-<script src="vyvoj.js?v=20261110a"></script>
+<script src="vyvoj.js?v=20261210b"></script>
+<script src="galerie.js?v=20261210b"></script>
 <script src="viewer.js?v=20261110a"></script>
 <script src="gen.js?v=20261110a"></script>
 <script src="assets/zabradli/motiv-strom.js?v=20261011a"></script>
@@ -462,7 +463,7 @@
       const base = { L: $('aL').value, W: $('aW').value, H: $('aH').value, td: 40, size: z, t, join: $('aJ').value };
       $('audRows').innerHTML = K.allModels().map((m) => {
         const a = K.audit(Object.assign({ model: m.id }, base), rates), c = (id) => a.checks.find((x) => x.id === id);
-        const cell = (id, d, u) => '<td class="num" style="color:' + (c(id).lvl === 'bad' ? 'var(--bad-ink)' : c(id).lvl === 'warn' ? 'var(--warn-ink)' : 'inherit') + '">' + (c(id).val >= 99 && u === '×' ? '99+' : c(id).val.toFixed(d)) + ' ' + u + '</td>';
+        const cell = (id, d, u) => !c(id) ? '<td class="num" style="color:var(--muted)">–</td>' : '<td class="num" style="color:' + (c(id).lvl === 'bad' ? 'var(--bad-ink)' : c(id).lvl === 'warn' ? 'var(--warn-ink)' : 'inherit') + '">' + (c(id).val >= 99 && u === '×' ? '99+' : c(id).val.toFixed(d)) + ' ' + u + '</td>';
         const notes = a.fab.map((f) => f.t).concat(a.checks.filter((x) => x.lvl !== 'ok').map((x) => x.lab + ': ' + x.hint));
         return '<tr><td><strong>' + esc(m.lab) + '</strong>' + (m.art ? ' <span style="color:var(--muted);font-size:12px">umělecký</span>' : '') + (m.wip ? ' <span style="color:var(--accent);font-size:12px">umělecké – rozpracované</span>' : '') + '</td><td>' + pill(a.overall) + '</td>' +
           '<td class="num">' + (a.capKg >= 500 ? '500+' : Math.floor(a.capKg / 10) * 10) + ' kg</td>' + cell('pt', 0, 'MPa') + cell('weld', 0, 'MPa') + cell('defl', 1, 'mm') + cell('sway', 1, 'mm') + cell('stab', 1, '×') +

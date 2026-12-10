@@ -304,7 +304,8 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="ral.js?v=20261110a"></script>
 <script src="core.js?v=20261110a"></script>
-<script src="vyvoj.js?v=20261110a"></script>
+<script src="vyvoj.js?v=20261210b"></script>
+<script src="galerie.js?v=20261210b"></script>
 <script src="motyli-podnoz-kridla.js?v=20261012a"></script>
 <script src="motyli-podnoz.js?v=20261012e"></script>
 <script src="figure.js?v=20261005d"></script>
@@ -337,7 +338,7 @@
     clearTimeout(suggTimer);
     suggTimer = setTimeout(() => {
       const opts = [[30, 2], [30, 3], [40, 2], [40, 3], [40, 4], [50, 3], [50, 4]];
-      if (cfg.model === 'TJ') { const el0 = document.getElementById('sugg'); if (el0) el0.textContent = ''; return; }   // TR zatím nemá nosnost
+      if (cfg.model === 'TJ' || (K.ext.art.ART[cfg.model] && K.MODELS.find((m) => m.id === cfg.model).noSize)) { const el0 = document.getElementById('sugg'); if (el0) el0.textContent = ''; return; }   // TR zatím nemá nosnost
       let best = null;
       for (const [z, t] of opts) {
         if (z < cfg.size || (z === cfg.size && t <= cfg.t)) continue;
@@ -368,6 +369,8 @@
     $('person').parentElement.hidden = false;
     A = K.analyze(cfg, rates);
     const M = K.MODELS.find((m) => m.id === cfg.model), F = K.finOf(cfg), d = A.build.dims, circle = cfg.shape === 'circle';
+    const ART = M.art ? K.ext.art.ART[M.id] : null;   // model z galerie (galerie.js)
+    $('sizes').closest('.step').hidden = !!(ART && M.noSize);
     $('mName').textContent = M.lab;
     $('seeLab').textContent = 'Průhledná deska';
     $('showDeskLab').textContent = 'Zobrazit desku';
@@ -375,7 +378,7 @@
     $('step6Title').textContent = 'Deska';
     $('tdLab').textContent = 'Tloušťka vaší desky';
     $('deskNote').textContent = 'Desku dodáváte sami. Jak se k ní podnož uchytí, vyberete v dalším kroku. Desky z našeho e-shopu připravujeme.';
-    $('mSub').textContent = (cfg.dmode === 'own' ? 'deska ' + (circle ? 'Ø ' + K.nf(A.DL) : K.nf(A.DL) + ' × ' + K.nf(A.DW)) + ' · výška ' + K.nf(cfg.H) + ' mm' : (circle ? 'Ø ' + K.nf(cfg.L) : K.nf(cfg.L) + ' × ' + K.nf(cfg.W)) + ' × ' + K.nf(cfg.H) + ' mm') + ' · ' + (M.tr ? 'jekl ' + cfg.trJ.replace('x', '×') : M.ks ? (cfg.ksMat === 'jekl' ? 'jekl ' + cfg.ksJ.replace('x', '×') : 'pásovina ' + cfg.ksD + '×' + cfg.ksT) : 'jekl ' + cfg.size + '×' + cfg.size + '×' + cfg.t) + ' · ' + F.lab;
+    $('mSub').textContent = (cfg.dmode === 'own' ? 'deska ' + (circle ? 'Ø ' + K.nf(A.DL) : K.nf(A.DL) + ' × ' + K.nf(A.DW)) + ' · výška ' + K.nf(cfg.H) + ' mm' : (circle ? 'Ø ' + K.nf(cfg.L) : K.nf(cfg.L) + ' × ' + K.nf(cfg.W)) + ' × ' + K.nf(cfg.H) + ' mm') + ' · ' + (ART ? ART.sub(cfg) : M.tr ? 'jekl ' + cfg.trJ.replace('x', '×') : M.ks ? (cfg.ksMat === 'jekl' ? 'jekl ' + cfg.ksJ.replace('x', '×') : 'pásovina ' + cfg.ksD + '×' + cfg.ksT) : 'jekl ' + cfg.size + '×' + cfg.size + '×' + cfg.t) + ' · ' + F.lab;
     $('ohChip').textContent = 'Přesah desky: čela ' + K.nf(A.ohEnd) + ' mm · boky ' + K.nf(A.ohSide) + ' mm';
     $('td').min = 18;
     $('fit').hidden = false;
@@ -400,9 +403,10 @@
     $('jointsHead').hidden = $('joints').hidden = !!M.pav;
     $('laysHead').textContent = 'Rozmístění noh';
     $('laysHead').hidden = $('lays').hidden = !M.pav;
-    if (M.ks || M.tr) $('jointsHead').hidden = $('joints').hidden = true;
-    $('topsHead').textContent = M.ks || M.tr ? 'Tvary a spoje' : 'Horní část – na čem leží deska';
-    $('tops').hidden = !!(M.ks || M.tr);
+    if (M.ks || M.tr || ART) $('jointsHead').hidden = $('joints').hidden = true;
+    if (ART) $('laysHead').hidden = $('lays').hidden = true;
+    $('topsHead').textContent = ART ? 'Tvar a rozměry' : M.ks || M.tr ? 'Tvary a spoje' : 'Horní část – na čem leží deska';
+    $('tops').hidden = !!(M.ks || M.tr || ART);
     group($('lays'), K.PV_LAYS, (o) => '<button type="button" class="opt join" data-id="' + o.id + '" aria-pressed="' + (o.id === cfg.pvLay) + '">' + svg(o.id === 'plus' ? 'M4 24 H60 M32 10 V38' : 'M8 8 L56 40 M56 8 L8 40') + '<span class="t">' + o.lab + '</span><span class="p">' + esc(o.p) + '</span></button>', (id) => set({ pvLay: id }));
     group($('joints'), K.JOINTS, (o) => card(o, o.id === cfg.joint), (id) => set({ joint: id }));
     group($('tops'), K.topsFor(cfg.model, cfg.pvLay), (o) => card(o, o.id === cfg.top), (id) => set({ top: id }));
@@ -410,7 +414,9 @@
     const pillRow = (lab, key, items) => '<div class="thk"><span>' + lab + '</span><div class="pills" role="group" aria-label="' + esc(lab) + '">' +
       items.map(([v, l]) => '<button type="button" class="pill" data-k="' + key + '" data-v="' + v + '" aria-pressed="' + (String(cfg[key]) === String(v)) + '">' + l + '</button>').join('') + '</div></div>';
     let dims = '';
-    if (M.ks) {
+    if (ART) {
+      dims = ART.opts(cfg, K.ext.art.H).map((o) => pillRow(o.lab, o.key, o.items)).join('');
+    } else if (M.ks) {
       dims = pillRow('Materiál tvarů', 'ksMat', [['pas', 'Pásovina na hranu'], ['jekl', 'Jekl']]) +
         (cfg.ksMat === 'jekl' ? pillRow('Jekl (hloubka × šířka)', 'ksJ', K.KS_JEKL.map((j) => [j.id, j.D + '×' + j.w + '×' + j.t]))
           : pillRow('Hloubka pásu (šířka boku)', 'ksD', [60, 80, 100].map((v) => [v, v + ' mm'])) + pillRow('Tloušťka pásu', 'ksT', [8, 10, 12].map((v) => [v, v + ' mm']))) +
@@ -429,9 +435,9 @@
           : cfg.top === 'ram' ? '' : '<div class="thk"><span>Délka pásovin</span><div class="pills"><button type="button" class="pill" data-k="barL" data-v="0" aria-pressed="' + !cfg.barL + '">Auto</button>' +
             '<span class="num"><input id="barLn" type="number" inputmode="numeric" min="100" max="2400" step="10" aria-label="Délka pásovin v mm" placeholder="vlastní"> mm</span></div></div>');
     }
-    const used = A.rows.filter((r) => (r.kind === 'plate' && r.plate.kind !== 'spojovak') || (r.part && (r.part.poz === 'RL' || r.part.poz === 'RK')));
+    const used = ART ? [] : A.rows.filter((r) => (r.kind === 'plate' && r.plate.kind !== 'spojovak') || (r.part && (r.part.poz === 'RL' || r.part.poz === 'RK')));
     $('topDims').innerHTML = dims + (used.length ? '<p class="note" style="margin:8px 0 0">Použito: ' + used.map((r) => r.q + '× ' + esc(r.prof) + ' ' + esc(r.len) + ' mm').join(', ') + ' · deska zůstane přesahovat aspoň 20 mm' + (A.build.notes.length ? ' · <span style="color:var(--warn-ink)">' + A.build.notes.map(esc).join(' ') + '</span>' : '') + '</p>' : '');
-    $('topDims').querySelectorAll('button[data-k]').forEach((b) => b.addEventListener('click', () => set({ [b.dataset.k]: ['rjp', 'plS', 'ksM', 'ksMat', 'ksJ'].indexOf(b.dataset.k) >= 0 ? b.dataset.v : Number(b.dataset.v) })));
+    $('topDims').querySelectorAll('button[data-k]').forEach((b) => b.addEventListener('click', () => set({ [b.dataset.k]: ['rjp', 'plS', 'ksM', 'ksMat', 'ksJ'].indexOf(b.dataset.k) < 0 && /^-?\d+(\.\d+)?$/.test(b.dataset.v) ? Number(b.dataset.v) : b.dataset.v })));
     const bl = $('barLn');
     if (bl) { if (cfg.barL) bl.value = cfg.barL; bl.addEventListener('change', (e) => set({ barL: Number(e.target.value) || 0 })); }
     $('lenLab').textContent = circle ? 'Průměr' : 'Délka';
@@ -470,6 +476,8 @@
       $('join').innerHTML = '<div class="box"><span style="flex:1">U délky nad ' + K.nf((rates.boltMax4N || 1400) / 1000, 1) + ' m vyrábíme tento tvar jen svařovaný.</span>' + tip('tipRisk', 'Nohy by na lubách držely jen šrouby v jednom místě. Při bočním tlaku – opření, posouvání stolu – působí na spoj u dlouhého stolu velká páka a šrouby se časem povolí. Stůl by se začal viklat. Svařený spoj je tuhý po celém obvodu jeklu.', 'Proč jen svařovaný') + '</div>';
     } else if (A.boltWhy === 'size') {
       $('join').innerHTML = '<div class="box">S jeklem 20×20 vyrábíme podnože jen svařované – šroub s maticí se do tak úzkého profilu nevejde.</div>';
+    } else if (ART && ART.joinTxt) {
+      $('join').innerHTML = '<div class="box">' + esc(ART.joinTxt) + '</div>';
     } else {
       $('join').innerHTML = '<div class="box">Tento tvar vyrábíme jen svařovaný – kvůli tuhosti šikmých a křížených dílů.</div>';
     }
